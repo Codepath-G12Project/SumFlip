@@ -15,7 +15,7 @@ struct LeaderboardView: View {
             Text("Leaderboard")
                 .font(.largeTitle)
                 .bold()
-                .foregroundStyle(.purple)
+                .foregroundStyle(Color(red: 8/255, green: 30/255, blue: 63/255))
 
             HStack {
                 TextField("Enter username", text: $username)
@@ -25,7 +25,7 @@ struct LeaderboardView: View {
                     leaderboard.saveUsername(username)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.purple)
+                .tint(Color(red: 8/255, green: 30/255, blue: 63/255))
                 .disabled(username.trimmingCharacters(
                     in: .whitespacesAndNewlines
                 ).isEmpty)
@@ -58,7 +58,7 @@ struct LeaderboardView: View {
 
                             Text("#\(index + 1)")
                                 .font(.headline)
-                                .foregroundStyle(.purple)
+                                .foregroundStyle(Color(red: 8/255, green: 30/255, blue: 63/255))
                                 .frame(width: 45)
 
                             Text(player.username)

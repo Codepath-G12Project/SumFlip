@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct GameSetupView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var operation = "Addition"
     @State private var difficulty = "Easy"
 
@@ -40,7 +41,7 @@ struct GameSetupView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(.purple)
+                .tint(colorScheme == .dark ? Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0) : Color(red: 8/255.0, green: 30/255.0, blue: 63/255.0))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -56,23 +57,22 @@ struct GameSetupView: View {
                 .pickerStyle(.segmented)
             }
 
-            Text("Find matching cards and earn as many points as possible in 60 seconds.")
+            Text("Start with 60 seconds. Every correct match earns 10 points and adds 5 seconds.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            NavigationLink {
-                GameView(
-                    operation: operation,
-                    difficulty: difficulty
-                )
-            } label: {
+            NavigationLink(value: SumFlipRoute.game(
+                operation: operation,
+                difficulty: difficulty
+            )) {
                 Text("Start Game")
                     .font(.headline)
+                    .foregroundStyle(Color(red: 8/255.0, green: 30/255.0, blue: 63/255.0))
                     .frame(maxWidth: .infinity)
                     .padding()
+                    .background(Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0), in: RoundedRectangle(cornerRadius: 12))
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.purple)
+            .buttonStyle(.plain)
 
             Spacer()
         }
