@@ -103,5 +103,8 @@ struct ResultsView: View {
             Spacer()
         }
         .padding(25)
+        .task {
+            await LeaderboardService.shared.submitScore(score: score)
+        }
     }
 }
