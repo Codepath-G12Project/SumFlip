@@ -27,6 +27,10 @@ struct HomeView: View {
                 NavigationLink("Play") {
                     GameSetupView()
                 }
+                NavigationLink("Leaderboard") {
+                    LeaderboardView()
+                }
+                .buttonStyle(.bordered)
                 .buttonStyle(.borderedProminent)
                 .tint(.purple)
 
