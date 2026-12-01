@@ -197,9 +197,95 @@ Our team uses a GitHub Project Board to organize tasks, assign responsibilities,
 
 
 ## Unit9
-### To Do
+
+
+### Unit 9: Group Milestone 3 — Sprint 2 Progress
+
+#### Sprint 2 Goal
+
+Our goal for Sprint 2 was to transition from basic
+screen navigation and card interactions to a fully
+functional core gameplay experience.
+
+#### Features Implemented
+
+- Implemented random target number generation based
+  on the selected mathematical operation.
+- Added mathematical validation for selected cards.
+- Implemented correct and incorrect answer feedback.
+- Developed a scoring system that awards 10 points
+  per correct match.
+- Implemented a functional 60-second countdown timer
+  with a progress bar.
+- Added tracking for correct matches and total attempts.
+- Connected gameplay statistics to the results screen.
+- Implemented game reset and replay functionality.
+- Added Firebase package dependencies.
+
+#### Sprint 2 Demo
+
+[Build Progress Video](INSERT_VIDEO_LINK)
+
+#### Demo Day Preparation
+
+[Demo Day Practice Video](INSERT_VIDEO_LINK)
+
+#### Next Steps — Sprint 3
+
+- Continue backend integration.
+- Test gameplay and resolve remaining bugs.
+- Finalize the application and Demo Day presentation.
+
+#### GitHub Project Board
+
+[Project Board](https://github.com/orgs/Codepath-G12Project/projects/1)
 
 
 
 ## Unit10
-### TO Do
+
+### Unit 10: Demo Day Week — Final Sprint
+
+#### Sprint 3 Goal
+
+Our goal for the final sprint is to finalize SumFlip,
+complete any remaining improvements, and prepare
+for our Demo Day presentation.
+
+#### Demo Day Preparation
+
+- Review the application's core functionality.
+- Prepare team introductions and the app pitch.
+- Organize a live demonstration of the gameplay.
+- Discuss future improvements and additional features.
+
+#### App Pitch
+
+SumFlip makes practicing math fun and interactive
+by combining mathematical problem-solving with
+memory-based card gameplay. Players race against
+the clock to find correct number combinations,
+earn points, and challenge themselves across
+different difficulty levels.
+
+#### Final Demo
+
+Demo Day: December 1, 2026
+
+[Final Demo Video](INSERT_VIDEO_LINK)
+
+#### Future Improvements
+
+- Online leaderboard and high-score tracking.
+- Multiplayer challenges.
+- Pause and resume functionality.
+- Additional sound effects and animations.
+
+#### Project Reflection
+
+Throughout this project, our team gained experience
+with SwiftUI, game development, state management,
+Firebase dependencies, and collaborative development
+using GitHub. We transformed our original concept
+into an interactive math card game designed to make
+learning more engaging and enjoyable.
