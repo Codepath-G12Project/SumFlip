@@ -8,8 +8,15 @@
 import SwiftUI
 
 struct GameView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let operation: String
     let difficulty: String
+    let onHome: () -> Void
+
+    private enum ResultAction {
+        case playAgain
+        case home
+    }
 
     @State private var numbers: [Int] = []
     @State private var target = 0
@@ -22,6 +29,7 @@ struct GameView: View {
     @State private var isChecking = false
     @State private var gameOver = false
     @State private var gameID = UUID()
+    @State private var resultAction: ResultAction?
 
     private let columns = Array(
         repeating: GridItem(.flexible()),
@@ -48,8 +56,13 @@ struct GameView: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                Label("\(score) pts", systemImage: "star.fill")
-                    .foregroundStyle(.orange)
+                Label {
+                    Text("\(score) pts")
+                        .foregroundStyle(Color.primary)
+                } icon: {
+                    Image(systemName: "star.fill")
+                        .foregroundStyle(Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0))
+                }
 
                 Spacer()
 
@@ -66,10 +79,10 @@ struct GameView: View {
             .font(.headline)
 
             ProgressView(
-                value: Double(timeRemaining),
+                value: Double(min(timeRemaining, 60)),
                 total: 60
             )
-            .tint(timeRemaining <= 10 ? .red : .purple)
+            .tint(timeRemaining <= 10 ? Color.red : Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0))
 
             Text("\(operation) • \(difficulty)")
                 .foregroundStyle(.secondary)
@@ -79,12 +92,12 @@ struct GameView: View {
 
             Text("? \(symbol) ? = \(target)")
                 .font(.system(size: 36, weight: .bold))
-                .foregroundStyle(.purple)
+                .foregroundStyle(colorScheme == .dark ? Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0) : Color(red: 8/255.0, green: 30/255.0, blue: 63/255.0))
 
             Text(feedback)
                 .font(.headline)
                 .foregroundStyle(
-                    feedback == "Correct!"
+                    feedback.hasPrefix("Correct!")
                     ? Color.green
                     : feedback == "Incorrect. Try again!"
                     ? Color.red
@@ -100,10 +113,14 @@ struct GameView: View {
                         RoundedRectangle(cornerRadius: 15)
                             .fill(
                                 selectedCards.contains(index)
-                                ? Color.yellow
-                                : Color.purple
+                                ? Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0)
+                                : Color(red: 8/255.0, green: 30/255.0, blue: 63/255.0)
                             )
                             .frame(height: 85)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 15)
+                                    .strokeBorder(Color(red: 209/255.0, green: 166/255.0, blue: 68/255.0), lineWidth: 2)
+                            }
                             .overlay {
                                 Text(
                                     selectedCards.contains(index)
@@ -120,7 +137,7 @@ struct GameView: View {
                             }
                     }
                     .buttonStyle(.plain)
-                    .disabled(isChecking || gameOver)
+                    .disabled(isChecking || gameOver || resultAction != nil)
                 }
             }
 
@@ -134,8 +151,9 @@ struct GameView: View {
             Spacer()
 
             Button("End Game") {
-                gameOver = true
+                endGame()
             }
+            .disabled(gameOver || resultAction != nil)
             .buttonStyle(.bordered)
             .tint(.red)
         }
@@ -148,15 +166,20 @@ struct GameView: View {
             }
         }
         .task(id: gameID) {
-            await runTimer()
+            await runTimer(for: gameID)
         }
-        .fullScreenCover(isPresented: $gameOver) {
+        .fullScreenCover(isPresented: $gameOver, onDismiss: handleResultsDismissal) {
             ResultsView(
                 score: score,
                 matches: matches,
                 attempts: attempts,
                 onPlayAgain: {
-                    resetGame()
+                    resultAction = .playAgain
+                    gameOver = false
+                },
+                onHome: {
+                    resultAction = .home
+                    gameOver = false
                 }
             )
             .interactiveDismissDisabled()
@@ -210,6 +233,7 @@ struct GameView: View {
     private func selectCard(_ index: Int) {
         guard !isChecking,
               !gameOver,
+              resultAction == nil,
               !selectedCards.contains(index),
               selectedCards.count < 2 else {
             return
@@ -229,9 +253,10 @@ struct GameView: View {
             let currentGame = gameID
 
             if correct {
-                feedback = "Correct!"
+                feedback = "Correct! +5 seconds"
                 score += 10
                 matches += 1
+                timeRemaining += 5
             } else {
                 feedback = "Incorrect. Try again!"
             }
@@ -242,7 +267,8 @@ struct GameView: View {
                 )
 
                 guard currentGame == gameID,
-                      !gameOver else {
+                      !gameOver,
+                      resultAction == nil else {
                     return
                 }
 
@@ -282,8 +308,8 @@ struct GameView: View {
     }
 
     @MainActor
-    private func runTimer() async {
-        while timeRemaining > 0 && !gameOver {
+    private func runTimer(for currentGame: UUID) async {
+        while timeRemaining > 0 && !gameOver && resultAction == nil && currentGame == gameID {
             do {
                 try await Task.sleep(for: .seconds(1))
             } catch {
@@ -291,15 +317,41 @@ struct GameView: View {
             }
 
             guard !Task.isCancelled,
-                  !gameOver else {
+                  !gameOver,
+                  resultAction == nil,
+                  currentGame == gameID else {
                 return
             }
 
             timeRemaining -= 1
         }
 
-        if timeRemaining == 0 && !Task.isCancelled {
-            gameOver = true
+        if timeRemaining == 0 && !Task.isCancelled && currentGame == gameID {
+            endGame()
+        }
+    }
+
+    // Submit the score once, independently of the Results Screen's lifetime.
+    private func endGame() {
+        guard !gameOver, resultAction == nil else { return }
+
+        let finalScore = score
+        gameOver = true
+
+        Task { @MainActor in
+            await LeaderboardService.shared.submitScore(score: finalScore)
+        }
+    }
+
+    // Wait until the full-screen cover closes before changing navigation.
+    private func handleResultsDismissal() {
+        switch resultAction {
+        case .playAgain:
+            resetGame()
+        case .home:
+            onHome()
+        case nil:
+            break
         }
     }
 
@@ -314,5 +366,6 @@ struct GameView: View {
 
         gameOver = false
         gameID = UUID()
+        resultAction = nil
     }
 }
